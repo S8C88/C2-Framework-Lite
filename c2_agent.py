@@ -26,9 +26,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 log = logging.getLogger("C2Agent")
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      CRYPTO UTILITIES                       ║
-# ╚══════════════════════════════════════════════════════════════╝
+# Crypto utilities
 
 def derive_key(password: str, salt: Optional[bytes] = None) -> Fernet:
     """Derive a Fernet-compatible AES key from a password using PBKDF2."""
@@ -49,9 +47,7 @@ def decrypt_message(fernet: Fernet, ciphertext: str) -> str:
     return fernet.decrypt(ciphertext.encode()).decode()
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      C2 AGENT                              ║
-# ╚══════════════════════════════════════════════════════════════╝
+# C2 agent
 
 class C2Agent:
     """
@@ -207,9 +203,7 @@ class C2Agent:
         return b"".join(buf).decode()
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      CLI ENTRY POINT                        ║
-# ╚══════════════════════════════════════════════════════════════╝
+# Entry point
 
 def main() -> None:
     import argparse

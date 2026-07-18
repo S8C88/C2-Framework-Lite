@@ -25,9 +25,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(me
 log = logging.getLogger("C2Server")
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      CRYPTO UTILITIES                       ║
-# ╚══════════════════════════════════════════════════════════════╝
+# Crypto utilities
 
 def derive_key(password: str, salt: Optional[bytes] = None) -> tuple:
     """Derive a Fernet-compatible AES key from a password using PBKDF2."""
@@ -48,9 +46,7 @@ def decrypt_message(fernet: Fernet, ciphertext: str) -> str:
     return fernet.decrypt(ciphertext.encode()).decode()
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      SESSION MANAGER                        ║
-# ╚══════════════════════════════════════════════════════════════╝
+# Protocol
 
 class Session:
     """Represents a single agent session connected to the C2 server."""
@@ -93,9 +89,7 @@ class SessionManager:
         return len(self._sessions)
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      C2 SERVER                              ║
-# ╚══════════════════════════════════════════════════════════════╝
+# Protocol
 
 class C2Server:
     """
@@ -118,7 +112,7 @@ class C2Server:
         self._accept_thread: Optional[threading.Thread] = None
         self._lock = threading.Lock()
 
-    # ── Server Lifecycle ──────────────────────────────────────
+    # Server lifecycle
 
     def start(self) -> None:
         """Start the C2 listener in a background thread."""
@@ -152,7 +146,7 @@ class C2Server:
             pass
         session.active = False
 
-    # ── Connection Handling ───────────────────────────────────
+    # Connection handling
 
     def _accept_loop(self) -> None:
         """Background loop accepting incoming agent connections."""
@@ -193,7 +187,7 @@ class C2Server:
             except OSError:
                 pass
 
-    # ── Command Dispatch ──────────────────────────────────────
+    # Command dispatch
 
     def send_command(self, session_id: str, command: str) -> Optional[str]:
         """
@@ -230,7 +224,7 @@ class C2Server:
                 results[session.session_id] = output
         return results
 
-    # ── Socket I/O Helpers ────────────────────────────────────
+    # Socket I/O
 
     @staticmethod
     def _send(conn: socket.socket, data: str) -> None:
@@ -248,9 +242,7 @@ class C2Server:
         return b"".join(buf).decode()
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      CLI ENTRY POINT                        ║
-# ╚══════════════════════════════════════════════════════════════╝
+# Protocol
 
 def main() -> None:
     """Interactive console for the C2 server."""

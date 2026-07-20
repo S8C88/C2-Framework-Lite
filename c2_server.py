@@ -9,12 +9,12 @@ The author assumes NO LIABILITY for misuse.
 Server component: AES-encrypted listener with session management.
 """
 
-import json
 import logging
+import os
 import socket
 import threading
 import uuid
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import hashes
@@ -97,13 +97,20 @@ class C2Server:
     manages sessions, and dispatches commands.
 
     Usage:
-        server = C2Server(host="0.0.0.0", port=4443, password="changeme")
+        server = C2Server(host="0.0.0.0", port=4443, password="your-secret")
         server.start()
+
+    Password can also be provided via the C2_PASSWORD environment variable.
     """
 
-    def __init__(self, host: str = "0.0.0.0", port: int = 4443, password: str = "changeme"):
+    def __init__(self, host: str = "0.0.0.0", port: int = 4443, password: Optional[str] = None):
         self.host = host
         self.port = port
+        if password is None:
+            password = os.environ.get("C2_PASSWORD")
+            if password is None:
+                raise ValueError("Password must be provided via argument or C2_PASSWORD env var")
+            log.warning("Using password from C2_PASSWORD environment variable — this is insecure")
         self.password = password
         self.fernet, self.salt = derive_key(password)
         self.session_manager = SessionManager()
@@ -264,7 +271,10 @@ def main() -> None:
     except ValueError:
         print(f"[-] Invalid port: {port_str}")
         sys.exit(1)
-    password = input("Encryption password: ").strip() or "changeme"
+    password = input("Encryption password: ").strip() or os.environ.get("C2_PASSWORD", "")
+    if not password:
+        print("[-] Password is required (set C2_PASSWORD env var or enter it)")
+        sys.exit(1)
 
     server = C2Server(host=host, port=port, password=password)
     server.start()

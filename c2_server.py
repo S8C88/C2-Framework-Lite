@@ -234,6 +234,7 @@ class C2Server:
     @staticmethod
     def _recv(conn: socket.socket) -> str:
         buf = []
+        # CWE-835: blocking recv loop; breaks on connection close or newline
         while True:
             ch = conn.recv(1)
             if not ch or ch == b"\n":
@@ -255,7 +256,14 @@ def main() -> None:
 
     host = input("Listen host [0.0.0.0]: ").strip() or "0.0.0.0"
     port_str = input("Listen port [4443]: ").strip() or "4443"
-    port = int(port_str)
+    # CWE-20: Validate port number
+    try:
+        port = int(port_str)
+        if not (1 <= port <= 65535):
+            raise ValueError("Port out of range")
+    except ValueError:
+        print(f"[-] Invalid port: {port_str}")
+        sys.exit(1)
     password = input("Encryption password: ").strip() or "changeme"
 
     server = C2Server(host=host, port=port, password=password)

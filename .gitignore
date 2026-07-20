@@ -23,3 +23,6 @@ Thumbs.db
 # C2 specific
 *.log
 agent_output/
+
+.coverage
+.coverage.*

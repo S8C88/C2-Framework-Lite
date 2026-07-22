@@ -30,7 +30,7 @@ log = logging.getLogger("C2Server")
 def derive_key(password: str, salt: Optional[bytes] = None) -> tuple:
     """Derive a Fernet-compatible AES key from a password using PBKDF2."""
     if salt is None:
-        salt = b"C2FLITE_SALT_2026"
+        salt = os.urandom(16)
     kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=480000)
     key = base64.urlsafe_b64encode(kdf.derive(password.encode()))
     return Fernet(key), salt
@@ -103,7 +103,7 @@ class C2Server:
     Password can also be provided via the C2_PASSWORD environment variable.
     """
 
-    def __init__(self, host: str = "0.0.0.0", port: int = 4443, password: Optional[str] = None):
+    def __init__(self, host: str = "127.0.0.1", port: int = 4443, password: Optional[str] = None):
         self.host = host
         self.port = port
         if password is None:

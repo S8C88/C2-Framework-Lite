@@ -30,7 +30,7 @@ log = logging.getLogger("C2Agent")
 def derive_key(password: str, salt: Optional[bytes] = None) -> Fernet:
     """Derive a Fernet-compatible AES key from a password using PBKDF2."""
     if salt is None:
-        salt = b"C2FLITE_SALT_2026"
+        salt = os.urandom(16)
     kdf = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=480000)
     key = base64.urlsafe_b64encode(kdf.derive(password.encode()))
     return Fernet(key)
@@ -182,23 +182,14 @@ class C2Agent:
             try:
                 cmd_args = shlex.split(command)
             except ValueError:
-                # If parsing fails, fall back with shell=True but quote each token
-                quoted = shlex.quote(command) if hasattr(shlex, 'quote') else command
-                result = subprocess.run(
-                    quoted,
-                    shell=True,
-                    capture_output=True,
-                    text=True,
-                    timeout=60,
-                )
-            else:
-                result = subprocess.run(
-                    cmd_args,
-                    capture_output=True,
-                    text=True,
-                    timeout=60,
-                )
-            # CWE-252: Check return code
+                # CWE-78 mitigated: refuse unparseable commands instead of shell=True fallback
+                return "[execution error: unparseable command]"
+            result = subprocess.run(
+                cmd_args,
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
             output = result.stdout + result.stderr
             return output if output else "[no output]"
         except subprocess.TimeoutExpired:

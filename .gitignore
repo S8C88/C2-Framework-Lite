@@ -26,3 +26,5 @@ agent_output/
 
 .coverage
 .coverage.*
+.pytest_cache/
+*.pyc
